@@ -1,0 +1,238 @@
+public class SmartLibrarySystem {
+
+    static class Book {
+        int bookId;
+        String title;
+        String author;
+        double price;
+
+        public Book(int bookId, String title, String author, double price) {
+            this.bookId = bookId;
+            this.title = title;
+            this.author = author;
+            this.price = price;
+        }
+
+        @Override
+        public String toString() {
+            return "[" + bookId + "] " + title + " (Rs. " + price + ")";
+        }
+    }
+
+    static class BookNode {
+        Book data;
+        BookNode next;
+
+        public BookNode(Book data) {
+            this.data = data;
+            this.next = null;
+        }
+    }
+
+    static class HistoryNode {
+        Book data;
+        HistoryNode prev;
+        HistoryNode next;
+
+        public HistoryNode(Book data) {
+            this.data = data;
+            this.prev = null;
+            this.next = null;
+        }
+    }
+
+    public static BookNode removeDuplicates(BookNode head) {
+        BookNode curr = head;
+        while (curr != null && curr.next != null) {
+            if (curr.data.bookId == curr.next.data.bookId) {
+                curr.next = curr.next.next;
+            } else {
+                curr = curr.next;
+            }
+        }
+        return head;
+    }
+
+    public static int searchByTitleRecursive(BookNode head, String query) {
+        if (head == null) return 0;
+        int match = head.data.title.toLowerCase().contains(query.toLowerCase()) ? 1 : 0;
+        if (match == 1) {
+            System.out.println("Found: " + head.data);
+        }
+        return match + searchByTitleRecursive(head.next, query);
+    }
+
+    static class ReadingHistory {
+        private HistoryNode head, tail;
+
+        public void addHistory(Book book) {
+            HistoryNode node = new HistoryNode(book);
+            if (head == null) {
+                head = tail = node;
+            } else {
+                tail.next = node;
+                node.prev = tail;
+                tail = node;
+            }
+        }
+
+        public boolean removeHistory(int bookId) {
+            HistoryNode curr = head;
+            while (curr != null && curr.data.bookId != bookId) {
+                curr = curr.next;
+            }
+            if (curr == null) return false;
+            if (curr.prev != null) curr.prev.next = curr.next;
+            else head = curr.next;
+            if (curr.next != null) curr.next.prev = curr.prev;
+            else tail = curr.prev;
+            return true;
+        }
+
+        public void displayForward() {
+            HistoryNode curr = head;
+            StringBuilder sb = new StringBuilder();
+            while (curr != null) {
+                sb.append(curr.data);
+                if (curr.next != null) sb.append(" <-> ");
+                curr = curr.next;
+            }
+            System.out.println("History (Forward): " + sb);
+        }
+
+        public void displayBackward() {
+            HistoryNode curr = tail;
+            StringBuilder sb = new StringBuilder();
+            while (curr != null) {
+                sb.append(curr.data);
+                if (curr.prev != null) sb.append(" <-> ");
+                curr = curr.prev;
+            }
+            System.out.println("History (Backward): " + sb);
+        }
+    }
+
+    // Task 4: Book Return Drop-Box (Stack via Linked List)
+    static class ReturnStack {
+        private BookNode top;
+
+        public void returnBook(Book book) {
+            BookNode node = new BookNode(book);
+            node.next = top;
+            top = node;
+        }
+
+        public Book processReturn() {
+            if (top == null) {
+                System.out.println("Drop-box is empty");
+                return null;
+            }
+            Book book = top.data;
+            top = top.next;
+            return book;
+        }
+
+        public Book peekTopReturn() {
+            return top == null ? null : top.data;
+        }
+    }
+
+    static class ReservationQueue {
+        private static class StudentNode {
+            String name;
+            StudentNode next;
+            StudentNode(String name) { this.name = name; }
+        }
+
+        private StudentNode front, rear;
+
+        public void joinWaitlist(String studentName) {
+            StudentNode node = new StudentNode(studentName);
+            if (rear == null) {
+                front = rear = node;
+            } else {
+                rear.next = node;
+                rear = node;
+            }
+        }
+
+        public String allocateBook() {
+            if (front == null) return null;
+            String name = front.name;
+            front = front.next;
+            if (front == null) rear = null;
+            return name;
+        }
+
+        public void displayWaitlist() {
+            StudentNode curr = front;
+            StringBuilder sb = new StringBuilder("Current Waitlist: ");
+            while (curr != null) {
+                sb.append(curr.name);
+                if (curr.next != null) sb.append(" -> ");
+                curr = curr.next;
+            }
+            System.out.println(sb);
+        }
+    }
+
+    public static void main(String[] args) {
+        Book b1 = new Book(101, "Data Structures", "Mark", 400.0);
+        Book b2 = new Book(101, "Data Structures", "Mark", 400.0);
+        Book b3 = new Book(102, "Java Basics", "James", 300.0);
+        Book b4 = new Book(103, "Python Guide", "Guido", 600.0);
+        Book b5 = new Book(104, "Database Systems", "Raghu", 500.0);
+        Book b6 = new Book(105, "Computer Networks", "Andrew", 700.0);
+
+        BookNode head = new BookNode(b1);
+        head.next = new BookNode(b2);
+        head.next.next = new BookNode(b3);
+        head.next.next.next = new BookNode(b4);
+        head.next.next.next.next = new BookNode(b5);
+        head.next.next.next.next.next = new BookNode(b6);
+
+        // Task 1
+        head = removeDuplicates(head);
+        System.out.println("Unique Catalog:");
+        BookNode temp = head;
+        while (temp != null) {
+            System.out.print(temp.data + " -> ");
+            temp = temp.next;
+        }
+        System.out.println("null");
+
+        // Task 2
+        System.out.println("\nRecursive Search Results for 'data':");
+        int matches = searchByTitleRecursive(head, "data");
+        System.out.println("Total Matches Found: " + matches);
+
+        // Task 3
+        System.out.println();
+        ReadingHistory history = new ReadingHistory();
+        history.addHistory(b1);
+        history.addHistory(b3);
+        history.addHistory(b5);
+        history.removeHistory(102);
+        history.displayForward();
+        history.displayBackward();
+
+        // Task 4
+        System.out.println();
+        ReturnStack dropBox = new ReturnStack();
+        dropBox.returnBook(b1);
+        dropBox.returnBook(b4);
+        dropBox.returnBook(b6);
+        System.out.println("Top of Drop-Box: " + dropBox.peekTopReturn());
+        System.out.println("Processed Return: " + dropBox.processReturn());
+        System.out.println("Next Top of Drop-Box: " + dropBox.peekTopReturn());
+
+        // Task 5
+        System.out.println();
+        ReservationQueue waitlist = new ReservationQueue();
+        waitlist.joinWaitlist("Aarav");
+        waitlist.joinWaitlist("Priya");
+        waitlist.joinWaitlist("Rohan");
+        System.out.println("Allocated book to: " + waitlist.allocateBook());
+        waitlist.displayWaitlist();
+    }
+}
